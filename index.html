@@ -5,29 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#C84B31" />
   <title>MutApp — Evden Sofraya</title>
-
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <style>
     :root {
-      --bg: #FFF9F2;
-      --card: #FFFFFF;
-      --text: #231914;
-      --muted: #7C6A5E;
-      --primary: #C84B31;
-      --primary-dark: #9E3621;
-      --accent: #E89F3C;
-      --wa: #128C7E;
-      --wa-bright: #25D366;
-      --border: #EFE2D3;
-      --soft: #FDF2E6;
+      --bg: #FFF9F2; --card: #FFFFFF; --text: #231914; --muted: #7C6A5E;
+      --primary: #C84B31; --accent: #E89F3C; --wa: #128C7E; --border: #EFE2D3; --soft: #FDF2E6;
+      --danger: #DC2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); padding-bottom: 76px; }
-
-    /* Üst Bar */
     header {
       background: var(--card); border-bottom: 1px solid var(--border); padding: 11px 16px;
       position: sticky; top: 0; z-index: 600; display: flex; justify-content: space-between; align-items: center;
@@ -37,24 +25,19 @@
     .brand span { color: var(--primary); }
     .logo-svg { width: 34px; height: 34px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(200,75,49,0.28)); }
     .hdr-actions { display: flex; gap: 8px; align-items: center; }
-    .pill-btn {
-      background: var(--soft); border: 1px solid var(--border); border-radius: 20px;
-      padding: 6px 12px; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer;
-    }
+    .pill-btn { background: var(--soft); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; }
     .pill-btn.dark { background: var(--text); color: #fff; border-color: var(--text); }
+    .hidden { display: none !important; }
 
-    /* Harita & Filigran Gizleme */
+    /* Harita & Tabela Pinler */
     #map { width: 100%; height: 340px; z-index: 1; border-bottom: 1px solid var(--border); }
     .leaflet-control-attribution { display: none !important; }
-
-    /* Tabela Tarzı İşletme Pinleri */
-    .biz-pin-wrap { background: transparent !important; border: none !important; }
+    .biz-pin-wrap, .user-dot-wrap { background: transparent !important; border: none !important; }
     .biz-sign {
       background: var(--primary); color: #fff; padding: 5px 10px; border-radius: 10px;
       font-size: 11px; font-weight: 800; white-space: nowrap;
       box-shadow: 0 4px 12px rgba(200,75,49,0.38); border: 2px solid #fff;
-      display: inline-flex; align-items: center; gap: 4px; position: relative;
-      transform: translate(-50%, -100%);
+      display: inline-flex; align-items: center; gap: 4px; position: relative; transform: translate(-50%, -100%);
     }
     .biz-sign::after {
       content: ''; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%);
@@ -62,24 +45,12 @@
     }
     .biz-sign.featured { background: #1E1410; border-color: #F59E0B; }
     .biz-sign.featured::after { border-color: #1E1410 transparent transparent; }
+    .user-dot { width: 16px; height: 16px; background: #2563EB; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 8px rgba(37,99,235,0.22); }
 
-    /* Kullanıcı Mavi Konum Noktası */
-    .user-dot-wrap { background: transparent !important; border: none !important; }
-    .user-dot {
-      width: 16px; height: 16px; background: #2563EB; border: 3px solid #fff;
-      border-radius: 50%; box-shadow: 0 0 0 8px rgba(37,99,235,0.22);
-    }
-
-    /* Genel Alanlar */
+    /* İçerik & Kartlar */
     .container { padding: 14px 16px; max-width: 640px; margin: 0 auto; }
     .section-title { font-size: 16px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .hidden { display: none !important; }
-
-    /* Kartlar */
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      overflow: hidden; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(35,25,20,0.05);
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(35,25,20,0.05); }
     .card-cover { width: 100%; height: 155px; object-fit: cover; background: #F1E3D3; }
     .card-body { padding: 14px; }
     .biz-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -92,15 +63,11 @@
     .b-ready { background: #FFEDD5; color: #C2410C; }
     .meta { font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
     .btn-row { display: flex; gap: 8px; margin-top: 10px; }
-    .btn {
-      flex: 1; border: none; border-radius: 12px; padding: 11px; font-size: 13px; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
+    .btn { flex: 1; border: none; border-radius: 12px; padding: 11px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-wa { background: var(--wa); color: #fff; }
     .btn-soft { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
-
-    /* Ürünler */
+    .btn-danger { background: #FEE2E2; color: var(--danger); border: 1px solid #FECACA; }
     .prod-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
     .prod-img { width: 100%; height: 170px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; background: #f3e8dd; }
     .prod-top { display: flex; justify-content: space-between; align-items: center; }
@@ -109,50 +76,40 @@
     .prod-ing { font-size: 12px; color: var(--muted); margin: 6px 0; background: var(--soft); padding: 7px 10px; border-radius: 8px; }
     .react-row { display: flex; gap: 8px; margin-top: 8px; }
     .react-btn { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--text); }
-
-    /* Formlar */
     .box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
     label { font-size: 12px; font-weight: 700; color: var(--muted); display: block; margin-top: 8px; }
     input, textarea, select { width: 100%; padding: 11px; margin-top: 4px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #fff; color: var(--text); }
 
-    /* WhatsApp Benzeri Sohbet */
-    .chat-wrap {
-      background: #ECE5DD; border-radius: 18px; overflow: hidden; border: 1px solid #DFD5CA;
-      display: flex; flex-direction: column; height: 420px; box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    /* Sohbet Listesi & WhatsApp Ekranı */
+    .chat-list-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
     }
-    .chat-head {
-      background: var(--wa); color: #fff; padding: 11px 14px; display: flex; align-items: center; gap: 10px;
-    }
-    .chat-av { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+    .chat-list-left { display: flex; align-items: center; gap: 10px; }
+    .chat-av { width: 42px; height: 42px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; flex-shrink: 0; }
+    .chat-av.blocked { background: #9CA3AF; }
+    .chat-wrap { background: #ECE5DD; border-radius: 18px; overflow: hidden; border: 1px solid #DFD5CA; display: flex; flex-direction: column; height: 470px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+    .chat-head { background: var(--wa); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .chat-head-left { display: flex; align-items: center; gap: 8px; }
+    .chat-head-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; font-size: 11px; font-weight: 700; padding: 6px 9px; border-radius: 8px; cursor: pointer; }
     .chat-msgs { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
-    .msg { max-width: 80%; padding: 8px 11px; border-radius: 12px; font-size: 13.5px; line-height: 1.38; box-shadow: 0 1px 1px rgba(0,0,0,0.08); }
+    .msg { max-width: 82%; padding: 8px 11px; border-radius: 12px; font-size: 13.5px; line-height: 1.38; box-shadow: 0 1px 1px rgba(0,0,0,0.08); }
     .msg-me { align-self: flex-end; background: #DCF8C6; color: #111; border-top-right-radius: 2px; }
     .msg-other { align-self: flex-start; background: #fff; color: #111; border-top-left-radius: 2px; }
+    .msg-sys { align-self: center; background: #FEF3C7; color: #92400E; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 10px; }
+    .msg img { max-width: 100%; border-radius: 8px; margin-bottom: 4px; display: block; }
     .msg-meta { font-size: 10px; color: #667781; text-align: right; margin-top: 3px; }
     .tick { color: #34B7F1; font-weight: 800; }
-    .chat-bar { display: flex; align-items: center; gap: 6px; padding: 8px; background: #F0F2F5; }
-    .chat-pill {
-      flex: 1; background: #fff; border-radius: 24px; display: flex; align-items: center; padding: 4px 12px; gap: 6px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-    }
+    .chat-bar { display: flex; align-items: center; gap: 5px; padding: 8px; background: #F0F2F5; }
+    .chat-pill { flex: 1; background: #fff; border-radius: 24px; display: flex; align-items: center; padding: 4px 10px; gap: 4px; }
     .chat-pill input { border: none; margin: 0; padding: 8px 2px; outline: none; font-size: 14px; }
     .chat-icon-btn { background: none; border: none; cursor: pointer; color: #54656F; display: flex; align-items: center; padding: 4px; }
-    .wa-circle-btn {
-      width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--wa);
-      color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(18,140,126,0.35);
-    }
+    .wa-circle-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--wa); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .wa-circle-btn.recording { background: var(--danger); }
 
     /* Profesyonel Alt Menü */
-    nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.97);
-      backdrop-filter: blur(10px); border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 8px 4px 10px; z-index: 600;
-    }
-    .nav-btn {
-      background: none; border: none; font-size: 11px; font-weight: 700; color: var(--muted);
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1;
-    }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.97); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px 10px; z-index: 600; }
+    .nav-btn { background: none; border: none; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
     .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .nav-btn.active { color: var(--primary); }
   </style>
@@ -175,12 +132,12 @@
       <div>Mut<span>App</span></div>
     </div>
     <div class="hdr-actions">
-      <button class="pill-btn dark" onclick="openTab('admin')">Yönetim</button>
+      <button class="pill-btn dark hidden" id="adminBtn" onclick="openTab('admin')">Yönetim</button>
       <button class="pill-btn" onclick="openTab('auth')" id="authBtn">Giriş</button>
     </div>
   </header>
 
-  <!-- HARİTA & VİTRİN -->
+  <!-- 1. HARİTA & VİTRİN -->
   <div id="tab-home">
     <div id="map"></div>
     <div class="container">
@@ -192,43 +149,65 @@
     </div>
   </div>
 
-  <!-- İŞLETME PROFİLİ -->
+  <!-- 2. İŞLETME PROFİLİ (Numara Gizli) -->
   <div id="tab-profile" class="container hidden">
     <button class="btn btn-soft" style="margin-bottom:12px; flex:none;" onclick="openTab('home')">← Haritaya Dön</button>
     <div id="profileContent"></div>
   </div>
 
-  <!-- WHATSAPP BENZERİ SOHBET -->
+  <!-- 3. SOHBET LİSTESİ & AKTİF SOHBET -->
   <div id="tab-chat" class="container hidden">
-    <div class="chat-wrap">
-      <div class="chat-head">
-        <div class="chat-av">A</div>
-        <div>
-          <div style="font-weight:700; font-size:14px;">Ayşe'nin Sıcak Mutfağı</div>
-          <div style="font-size:11px; opacity:0.85;">çevrimiçi</div>
+    <div id="chatListView">
+      <div class="section-title">
+        <span>Sohbetler</span>
+        <span style="font-size:12px; color:var(--muted);">Geçmiş konuşmalar</span>
+      </div>
+      <div id="chatListContainer"></div>
+    </div>
+
+    <div id="activeChatView" class="hidden">
+      <div class="chat-wrap">
+        <div class="chat-head">
+          <div class="chat-head-left">
+            <button class="chat-head-btn" onclick="closeActiveChat()">←</button>
+            <div class="chat-av" id="activeChatAv" style="width:32px;height:32px;font-size:13px;">A</div>
+            <div>
+              <div style="font-weight:700; font-size:13.5px;" id="activeChatName">Sohbet</div>
+              <div style="font-size:10px; opacity:0.85;" id="activeChatSub">çevrimiçi • numara gizli</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:4px;">
+            <button class="chat-head-btn" onclick="shareMyNumber()" title="Numaramı Göster">Numaramı Göster</button>
+            <button class="chat-head-btn" style="background:rgba(220,38,38,0.85);" onclick="toggleBlockChat()" id="blockBtn">Engelle</button>
+          </div>
+        </div>
+        <div class="chat-msgs" id="chatMessages"></div>
+        <div class="chat-bar" id="chatInputBar">
+          <div class="chat-pill">
+            <input type="text" id="msgInput" placeholder="Mesaj yazın..." oninput="toggleSendBtn()" />
+            <button class="chat-icon-btn" onclick="startSpeechToText()" title="Sesi Metne Çevir">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            </button>
+            <label class="chat-icon-btn" title="Galeriden Fotoğraf Yükle">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <input type="file" accept="image/*" style="display:none;" onchange="sendImageFile(this)" />
+            </label>
+            <label class="chat-icon-btn" title="Kamera ile Fotoğraf Çek">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="sendImageFile(this)" />
+            </label>
+          </div>
+          <button class="wa-circle-btn" id="waActionBtn" onclick="handleChatAction()" title="Sesli Mesaj / Gönder">
+            <svg id="micIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <svg id="sendIcon" class="hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
         </div>
       </div>
-      <div class="chat-msgs" id="chatMessages">
-        <div class="msg msg-other">Merhaba! Bugün 5 kg zeytinyağlı sarma hazır, isterseniz ayırabilirim.<div class="msg-meta">12:10</div></div>
-        <div class="msg msg-me">Harika, 1 kg ayırabilir misiniz?<div class="msg-meta">12:12 <span class="tick">✓✓</span></div></div>
-      </div>
-      <div class="chat-bar">
-        <div class="chat-pill">
-          <input type="text" id="msgInput" placeholder="Mesaj yazın..." oninput="toggleSendBtn()" />
-          <label class="chat-icon-btn" title="Fotoğraf">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="sendMediaDemo(this)" />
-          </label>
-        </div>
-        <button class="wa-circle-btn" id="waActionBtn" onclick="handleChatAction()" title="Sesli Mesaj / Gönder">
-          <svg id="micIcon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          <svg id="sendIcon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        </button>
-      </div>
+      <p class="meta" style="margin-top:6px; font-size:11.5px;">İpucu: Soldaki mikrofon <b>sesi yazıya çevirir</b>, yeşil yuvarlak buton <b>sesli mesaj</b> gönderir.</p>
     </div>
   </div>
 
-  <!-- GİRİŞ / İŞLETME KAYIT -->
+  <!-- 4. GİRİŞ & İŞLETME KAYDI -->
   <div id="tab-auth" class="container hidden">
     <div class="box">
       <h3 style="margin-bottom:4px;">Kullanıcı Girişi</h3>
@@ -237,12 +216,12 @@
     </div>
     <div class="box">
       <h3 style="margin-bottom:4px;">İşletme (Ev Hanımı) Kaydı</h3>
-      <p class="meta">Bilgilerini gir, haritada tabelanla yerini al.</p>
+      <p class="meta">Numaranız gizli tutulur; sadece siz sohbet içinden <b>Numaramı Göster</b> dediğinizde paylaşılır.</p>
       <label>İşletme / Mutfak Adı</label>
-      <input type="text" id="regBizName" placeholder="Örn: Ayşe'nin Ev Mutfağı" />
+      <input type="text" id="regBizName" placeholder="Örn: Ayşe'nin Mutfağı" />
       <label>Tam Adres (Mahalle, Sokak, Site/Blok)</label>
       <input type="text" id="regAddress" placeholder="Örn: Esenyurt, Örnek Sitesi B3 Blok" />
-      <label>WhatsApp Numarası (90 ile)</label>
+      <label>WhatsApp / Telefon Numaranız (Gizli Tutulur)</label>
       <input type="tel" id="regWa" placeholder="905551234567" />
       <label>Müsaitlik / Hazır Ürün Notu</label>
       <input type="text" id="regNote" placeholder="Örn: Bugün 5 kg sarma hazır" />
@@ -250,7 +229,7 @@
     </div>
   </div>
 
-  <!-- DESTEK & ŞİKAYET -->
+  <!-- 5. DESTEK & ŞİKAYET -->
   <div id="tab-support" class="container hidden">
     <div class="box">
       <h3 style="margin-bottom:4px;">Destek, Talep ve Şikayet</h3>
@@ -269,24 +248,21 @@
     </div>
   </div>
 
-  <!-- YÖNETİCİ / ADMIN PANELİ -->
+  <!-- 6. YÖNETİCİ / ADMIN PANELİ (Sadece Admin Görür) -->
   <div id="tab-admin" class="container hidden">
     <div class="box">
       <h3>Yönetici (Patron) Paneli</h3>
-      <p class="meta">Yeni admin ekleyebilir, yetki verebilir ve uygulamayı yönetebilirsiniz.</p>
+      <p class="meta">Bu ekran yalnızca yetkili admin hesaplarında görünür.</p>
       <label>Yeni Admin E-posta (Gmail)</label>
       <input type="email" id="newAdminEmail" placeholder="ornek@gmail.com" />
       <button class="btn btn-primary" style="margin-top:10px;" onclick="addAdmin()">Admin Olarak Ekle</button>
     </div>
     <div class="box">
       <h4 style="margin-bottom:8px;">Mevcut Adminler</h4>
-      <div id="adminList" style="font-size:13px; line-height:2;">
-        <div>• <b>mutapp.destek@gmail.com</b> (Ana Yönetici)</div>
-      </div>
+      <div id="adminList" style="font-size:13px; line-height:2;"><div>• <b>mutapp.destek@gmail.com</b> (Ana Yönetici)</div></div>
     </div>
   </div>
 
-  <!-- PROFESYONEL ALT MENÜ -->
   <nav>
     <button class="nav-btn active" id="nav-home" onclick="openTab('home')">
       <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
@@ -309,46 +285,53 @@
     const SUPABASE_URL = 'https://xifrfmfodxbmnpkauilg.supabase.co';
     const SUPABASE_KEY = 'Sb_publishable_QBnsKg8NedCc5e3Rt-mcVg_R4vOoIVL';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const ADMIN_EMAILS = ['mutapp.destek@gmail.com'];
 
     let businesses = [
       {
-        id: 'demo-1',
-        business_name: "Ayşe'nin Mutfağı",
-        address_text: "Esenyurt / Örnek Sitesi B3 Blok",
-        lat: 41.0342, lng: 28.6725,
-        whatsapp_number: "905551234567",
-        weekly_status: "musait",
-        availability_note: "Bugün 5 kg zeytinyağlı sarma hazır!",
-        is_featured: true,
+        id: 'demo-1', business_name: "Ayşe'nin Mutfağı", address_text: "Esenyurt / Örnek Sitesi B3 Blok",
+        lat: 41.0342, lng: 28.6725, whatsapp_number: "905551234567", weekly_status: "musait",
+        availability_note: "Bugün 5 kg zeytinyağlı sarma hazır!", is_featured: true,
         cover_url: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80",
         products: [
           { id: 'p1', title: 'Ev Yapımı Su Böreği (1 Tepsi)', price: 650, ingredients: 'Un, köy yumurtası, beyaz peynir, tereyağı', is_ready_now: true, likes: 24, dislikes: 1, image_url: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&q=80' },
-          { id: 'p2', title: 'Zeytinyağlı Yaprak Sarma (1 Kg)', price: 450, ingredients: 'Ege zeytinyağı, kuş üzümü, çam fıstığı, baharat', is_ready_now: true, likes: 41, dislikes: 0, image_url: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600&q=80' }
+          { id: 'p2', title: 'Zeytinyağlı Yaprak Sarma (1 Kg)', price: 450, ingredients: 'Ege zeytinyağı, kuş üzümü, çam fıstığı', is_ready_now: true, likes: 41, dislikes: 0, image_url: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600&q=80' }
         ]
       },
       {
-        id: 'demo-2',
-        business_name: "Zeynep Pasta",
-        address_text: "Esenyurt / Örnek Sitesi A1 Blok",
-        lat: 41.0352, lng: 28.6742,
-        whatsapp_number: "905559876543",
-        weekly_status: "az_yer",
-        availability_note: "Hafta sonu için son 2 pasta yeri kaldı.",
-        is_featured: false,
+        id: 'demo-2', business_name: "Zeynep Pasta", address_text: "Esenyurt / Örnek Sitesi A1 Blok",
+        lat: 41.0352, lng: 28.6742, whatsapp_number: "905559876543", weekly_status: "az_yer",
+        availability_note: "Hafta sonu için son 2 pasta yeri kaldı.", is_featured: false,
         cover_url: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=80",
         products: [
-          { id: 'p3', title: 'Çikolatalı Doğum Günü Pastası', price: 1200, ingredients: 'Belçika çikolatası, taze krema, fındık krokan', is_ready_now: false, likes: 38, dislikes: 2, image_url: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&q=80' }
+          { id: 'p3', title: 'Çikolatalı Doğum Günü Pastası', price: 1200, ingredients: 'Belçika çikolatası, taze krema, fındık', is_ready_now: false, likes: 38, dislikes: 2, image_url: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&q=80' }
         ]
       }
     ];
 
-    let map, markers = [], userMarker = null;
+    let chats = [
+      {
+        id: 'c1', name: "Ayşe'nin Mutfağı", phone: "905551234567", blocked: false, phoneShared: false,
+        messages: [
+          { from: 'other', type: 'text', text: 'Merhaba! Bugün 5 kg zeytinyağlı sarma hazır, isterseniz ayırabilirim.', time: '12:10' },
+          { from: 'me', type: 'text', text: 'Harika, 1 kg ayırabilir misiniz?', time: '12:12' }
+        ]
+      },
+      {
+        id: 'c2', name: "Zeynep Pasta", phone: "905559876543", blocked: false, phoneShared: false,
+        messages: [
+          { from: 'other', type: 'text', text: 'Merhaba, pasta tasarımınızı buradan fotoğraf olarak atabilirsiniz.', time: 'Dün' }
+        ]
+      }
+    ];
+
+    let activeChatId = null, isRecording = false, map, markers = [], userMarker = null;
 
     function initMap() {
       map = L.map('map', { attributionControl: false }).setView([41.0345, 28.6733], 15);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
       renderBusinesses();
-
+      renderChatList();
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(pos => {
           const lat = pos.coords.latitude, lng = pos.coords.longitude;
@@ -361,12 +344,9 @@
     }
 
     function renderBusinesses() {
-      markers.forEach(m => map.removeLayer(m));
-      markers = [];
-      const list = document.getElementById('bizList');
-      list.innerHTML = '';
+      markers.forEach(m => map.removeLayer(m)); markers = [];
+      const list = document.getElementById('bizList'); list.innerHTML = '';
       document.getElementById('bizCount').innerText = `${businesses.length} İşletme`;
-
       businesses.forEach(b => {
         const signIcon = L.divIcon({
           className: 'biz-pin-wrap',
@@ -374,14 +354,12 @@
           iconSize: [0, 0]
         });
         const m = L.marker([b.lat, b.lng], { icon: signIcon }).addTo(map);
-        m.on('click', () => openProfile(b.id));
-        markers.push(m);
-
+        m.on('click', () => openProfile(b.id)); markers.push(m);
         const stCls = `b-${b.weekly_status}`;
         const stTxt = b.weekly_status === 'musait' ? 'Müsait' : b.weekly_status === 'az_yer' ? 'Son Yerler' : 'Dolu';
         list.innerHTML += `
           <div class="card">
-            <img class="card-cover" src="${b.cover_url}" alt="${b.business_name}" />
+            <img class="card-cover" src="${b.cover_url}" />
             <div class="card-body">
               <div class="biz-head">
                 <div class="biz-name">${b.business_name}</div>
@@ -391,9 +369,7 @@
               <div class="meta">📍 ${b.address_text}</div>
               <div class="btn-row">
                 <button class="btn btn-primary" onclick="openProfile('${b.id}')">Menü & Profili Gör</button>
-                <a href="https://wa.me/${b.whatsapp_number}?text=${encodeURIComponent('Merhaba ' + b.business_name + ', MutApp üzerinden ulaşıyorum.')}" target="_blank" style="flex:1; text-decoration:none;">
-                  <button class="btn btn-wa" style="width:100%;">WhatsApp</button>
-                </a>
+                <button class="btn btn-soft" onclick="startChatWithBiz('${b.id}')">💬 Mesaj Gönder</button>
               </div>
             </div>
           </div>`;
@@ -401,9 +377,7 @@
     }
 
     function openProfile(id) {
-      const b = businesses.find(x => x.id === id);
-      if (!b) return;
-      const box = document.getElementById('profileContent');
+      const b = businesses.find(x => x.id === id); if (!b) return;
       const prodsHtml = (b.products || []).map(p => `
         <div class="prod-card">
           <img class="prod-img" src="${p.image_url}" />
@@ -416,33 +390,82 @@
             <button class="react-btn" onclick="alert('Yorum alanı aktif!')">Yorum</button>
           </div>
         </div>`).join('');
-
-      box.innerHTML = `
+      document.getElementById('profileContent').innerHTML = `
         <div class="card">
           <img class="card-cover" src="${b.cover_url}" />
           <div class="card-body">
             <div class="biz-name">${b.business_name}</div>
-            <div class="meta">📍 ${b.address_text}</div>
+            <div class="meta">📍 ${b.address_text} • <i>Telefon numarası gizlilik için kapalıdır</i></div>
             <div class="btn-row">
-              <button class="btn btn-soft" onclick="openTab('chat')">Mesaj Gönder</button>
-              <a href="https://wa.me/${b.whatsapp_number}?text=${encodeURIComponent('Merhaba ' + b.business_name + ', MutApp profilinizden ulaşıyorum.')}" target="_blank" style="flex:1; text-decoration:none;">
-                <button class="btn btn-wa" style="width:100%;">WhatsApp İletişim</button>
-              </a>
+              <button class="btn btn-primary" onclick="startChatWithBiz('${b.id}')">💬 Uygulama İçi Mesaj Gönder</button>
             </div>
           </div>
         </div>
-        <div class="section-title">Ürünler & Fiyatlar</div>
-        ${prodsHtml}`;
+        <div class="section-title">Ürünler & Fiyatlar</div>${prodsHtml}`;
       openTab('profile');
     }
 
-    function openTab(name) {
-      ['home', 'profile', 'chat', 'auth', 'support', 'admin'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
-        const nav = document.getElementById('nav-' + t);
-        if (nav) nav.classList.toggle('active', t === name);
-      });
-      if (name === 'home' && map) setTimeout(() => map.invalidateSize(), 150);
+    function startChatWithBiz(bizId) {
+      const b = businesses.find(x => x.id === bizId); if (!b) return;
+      let c = chats.find(x => x.name === b.business_name);
+      if (!c) {
+        c = { id: 'c-' + Date.now(), name: b.business_name, phone: b.whatsapp_number, blocked: false, phoneShared: false, messages: [] };
+        chats.unshift(c);
+      }
+      openTab('chat');
+      openChatById(c.id);
+    }
+
+    function renderChatList() {
+      const box = document.getElementById('chatListContainer');
+      if (chats.length === 0) { box.innerHTML = '<p class="meta" style="text-align:center;padding:30px 0;">Henüz sohbetiniz yok.</p>'; return; }
+      box.innerHTML = chats.map(c => {
+        const last = c.messages[c.messages.length - 1];
+        const preview = c.blocked ? 'Engellendi' : (last ? (last.type === 'image' ? '📷 Fotoğraf' : last.type === 'audio' ? '🎤 Sesli mesaj' : last.text) : 'Yeni sohbet');
+        return `
+          <div class="chat-list-item">
+            <div class="chat-list-left" onclick="openChatById('${c.id}')" style="flex:1;">
+              <div class="chat-av ${c.blocked ? 'blocked' : ''}">${c.name[0]}</div>
+              <div>
+                <div style="font-weight:800; font-size:14px;">${c.name} ${c.blocked ? '<span style="color:#DC2626;font-size:11px;">(Engelli)</span>' : ''}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">${preview}</div>
+              </div>
+            </div>
+            <button class="pill-btn" style="color:#DC2626;" onclick="deleteChat('${c.id}')">Sil</button>
+          </div>`;
+      }).join('');
+    }
+
+    function openChatById(id) {
+      activeChatId = id;
+      const c = chats.find(x => x.id === id); if (!c) return;
+      document.getElementById('chatListView').classList.add('hidden');
+      document.getElementById('activeChatView').classList.remove('hidden');
+      document.getElementById('activeChatName').innerText = c.name;
+      document.getElementById('activeChatAv').innerText = c.name[0];
+      document.getElementById('activeChatSub').innerText = c.blocked ? 'Engellendi' : (c.phoneShared ? 'Numara paylaşıldı' : 'çevrimiçi • numara gizli');
+      document.getElementById('blockBtn').innerText = c.blocked ? 'Engeli Kaldır' : 'Engelle';
+      document.getElementById('chatInputBar').classList.toggle('hidden', c.blocked);
+      renderMessages(c);
+    }
+
+    function closeActiveChat() {
+      activeChatId = null;
+      document.getElementById('activeChatView').classList.add('hidden');
+      document.getElementById('chatListView').classList.remove('hidden');
+      renderChatList();
+    }
+
+    function renderMessages(c) {
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = c.messages.map(m => {
+        if (m.from === 'sys') return `<div class="msg-sys">${m.text}</div>`;
+        let body = m.text;
+        if (m.type === 'image') body = `<img src="${m.src}" />`;
+        if (m.type === 'audio') body = `🎤 Sesli mesaj (${m.duration || '0:04'})`;
+        return `<div class="msg ${m.from === 'me' ? 'msg-me' : 'msg-other'}">${body}<div class="msg-meta">${m.time} ${m.from === 'me' ? '<span class="tick">✓✓</span>' : ''}</div></div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
     }
 
     function toggleSendBtn() {
@@ -452,28 +475,76 @@
     }
 
     function handleChatAction() {
+      const c = chats.find(x => x.id === activeChatId); if (!c || c.blocked) return;
       const inp = document.getElementById('msgInput');
-      const box = document.getElementById('chatMessages');
       if (inp.value.trim()) {
-        box.innerHTML += `<div class="msg msg-me">${inp.value}<div class="msg-meta">Şimdi <span class="tick">✓✓</span></div></div>`;
-        inp.value = '';
-        toggleSendBtn();
+        c.messages.push({ from: 'me', type: 'text', text: inp.value.trim(), time: 'Şimdi' });
+        inp.value = ''; toggleSendBtn(); renderMessages(c);
       } else {
-        box.innerHTML += `<div class="msg msg-me">Sesli mesaj (0:05)<div class="msg-meta">Şimdi <span class="tick">✓✓</span></div></div>`;
+        const btn = document.getElementById('waActionBtn');
+        if (!isRecording) {
+          isRecording = true; btn.classList.add('recording');
+        } else {
+          isRecording = false; btn.classList.remove('recording');
+          c.messages.push({ from: 'me', type: 'audio', duration: '0:05', time: 'Şimdi' });
+          renderMessages(c);
+        }
       }
-      box.scrollTop = box.scrollHeight;
     }
 
-    function sendMediaDemo(input) {
-      if (!input.files || !input.files[0]) return;
-      const box = document.getElementById('chatMessages');
-      box.innerHTML += `<div class="msg msg-me">Fotoğraf gönderildi<div class="msg-meta">Şimdi <span class="tick">✓✓</span></div></div>`;
-      box.scrollTop = box.scrollHeight;
+    function sendImageFile(input) {
+      const c = chats.find(x => x.id === activeChatId); if (!c || !input.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        c.messages.push({ from: 'me', type: 'image', src: e.target.result, time: 'Şimdi' });
+        renderMessages(c);
+      };
+      reader.readAsDataURL(input.files[0]);
+      input.value = '';
+    }
+
+    function startSpeechToText() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { alert('Tarayıcınız sesli yazmayı desteklemiyor.'); return; }
+      const rec = new SpeechRec(); rec.lang = 'tr-TR';
+      rec.onresult = e => {
+        document.getElementById('msgInput').value += e.results[0][0].transcript;
+        toggleSendBtn();
+      };
+      rec.start();
+    }
+
+    function shareMyNumber() {
+      const c = chats.find(x => x.id === activeChatId); if (!c) return;
+      c.phoneShared = true;
+      c.messages.push({ from: 'sys', text: `Numara paylaşıldı: +${c.phone} (WhatsApp aktif)` });
+      openChatById(c.id);
+    }
+
+    function toggleBlockChat() {
+      const c = chats.find(x => x.id === activeChatId); if (!c) return;
+      c.blocked = !c.blocked;
+      openChatById(c.id);
+    }
+
+    function deleteChat(id) {
+      chats = chats.filter(x => x.id !== id);
+      renderChatList();
+    }
+
+    function openTab(name) {
+      ['home', 'profile', 'chat', 'auth', 'support', 'admin'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+        const nav = document.getElementById('nav-' + t);
+        if (nav) nav.classList.toggle('active', t === name);
+      });
+      if (name === 'home' && map) setTimeout(() => map.invalidateSize(), 150);
+      if (name === 'chat' && !activeChatId) renderChatList();
     }
 
     async function googleLogin() {
       const { error } = await sb.auth.signInWithOAuth({ provider: 'google' });
-      if (error) alert('Google girişi için Supabase -> Auth -> Google ayarını açmamız gerekiyor.');
+      if (error) alert('Google girişi için Supabase -> Authentication -> Google ayarını açmalıyız.');
     }
 
     function registerBusiness() {
@@ -487,16 +558,14 @@
         weekly_status: 'musait', availability_note: document.getElementById('regNote').value || 'Yeni işletme!',
         is_featured: false, cover_url: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80', products: []
       });
-      renderBusinesses();
-      openTab('home');
+      renderBusinesses(); openTab('home');
     }
 
     function addAdmin() {
       const mail = document.getElementById('newAdminEmail').value.trim();
-      if (!mail) { alert('Lütfen e-posta girin.'); return; }
+      if (!mail) return;
       document.getElementById('adminList').innerHTML += `<div>• <b>${mail}</b> (Admin)</div>`;
       document.getElementById('newAdminEmail').value = '';
-      alert(`${mail} admin olarak eklendi!`);
     }
 
     function sendSupportTicket() {
@@ -504,10 +573,17 @@
       const msg = document.getElementById('supMsg').value;
       if (!subj || !msg) { alert('Lütfen başlık ve mesaj girin.'); return; }
       alert('Talebiniz yöneticiye iletildi!');
-      document.getElementById('supSubj').value = '';
-      document.getElementById('supMsg').value = '';
+      document.getElementById('supSubj').value = ''; document.getElementById('supMsg').value = '';
     }
 
+    async function checkAdminAccess() {
+      const { data: { user } } = await sb.auth.getUser();
+      const btn = document.getElementById('adminBtn');
+      if (user && ADMIN_EMAILS.includes(user.email)) btn.classList.remove('hidden');
+      else btn.classList.add('hidden');
+    }
+    checkAdminAccess();
+    sb.auth.onAuthStateChange(() => checkAdminAccess());
     window.onload = initMap;
   </script>
 </body>
